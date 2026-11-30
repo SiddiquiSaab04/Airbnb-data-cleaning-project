@@ -31,6 +31,9 @@ listings, reviews, calendar = extract()
 
 listings = listings.drop(columns=["license"])
 
+# check square_feet
+square_feet = listings.square_feet.notna()
+
 profile = pd.DataFrame({
     "dtype": listings.dtypes,
     "missing_%": (listings.isnull().mean() * 100).round(1),
