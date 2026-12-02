@@ -32,7 +32,25 @@ listings, reviews, calendar = extract()
 listings = listings.drop(columns=["license"])
 
 # check square_feet
-square_feet = listings.square_feet.notna()
+
+# print(listings.loc[listings["square_feet"].notna(),"square_feet"])
+
+# as we see we only have 2.5% of data and this 5 dont usaually identify a pattern so drop the square feet as well
+
+listings = listings.drop(columns=["square_feet"])
+
+# check for secure deposit
+# print(listings["security_deposit"].isna().sum())
+
+#remove $ and comma
+listings["security_deposit"] = listings["security_deposit"].astype(str).str.replace('$','',regex=False).str.replace(',','',regex=False)
+# convert into number
+listings["security_deposit"] = pd.to_numeric(listings["security_deposit"],errors="coerce")
+# fill to 0
+listings["security_deposit"] = listings["security_deposit"].fillna(0)
+# check the data of column after security deposit
+print(listings["security_deposit"].isna().sum())
+print(listings["security_deposit"].value_counts())
 
 profile = pd.DataFrame({
     "dtype": listings.dtypes,
