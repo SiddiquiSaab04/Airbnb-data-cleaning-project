@@ -12,7 +12,7 @@ def extract():
     calendar = pd.read_csv("data/raw/calendar.csv")
     return listings, reviews, calendar
 
-def clean_currency(df, columns, fill_na=None):
+def clean_currency(df, columns, fill_na=None,errors="coerce"):
     for col in columns:
         if col in df.columns:
             df[col] = (
@@ -21,8 +21,10 @@ def clean_currency(df, columns, fill_na=None):
                 .str.replace("$", "", regex=False)
                 .str.replace(",", "", regex=False)
             )
-            df[col] = pd.to_numeric(df[col], errors="coerce")
-            if fill_na is not None:
+            df[col] = pd.to_numeric(df[col], errors=errors)
+        else:
+            print(f"this column {col} has this error: {errors}")
+        if fill_na is not None:
                 df[col] = df[col].fillna(fill_na)
     return df
 
@@ -30,17 +32,21 @@ def clean_currency(df, columns, fill_na=None):
 listings, reviews, calendar = extract()
 
 # 2. Drop useless columns (ek hi line mein)
-listings = listings.drop(columns=["license", "square_feet"], errors="ignore")
+listings = listings.drop(columns=["license", "square_feet"], errors="raise")
 
 # 3. Clean currency columns
 # Jin columns mein missing ka matlab 0 hai (jaise deposit, cleaning_fee)
 listings = clean_currency(listings, ["security_deposit"], fill_na=0)
 
 # Jin columns mein missing ko NaN hi rehne dena hai (jaise price)
-listings = clean_currency(listings, ["price"])
+listings = clean_currency(listings, ["price"],errors="coerce")
 
 # Aap isi function ko calendar par bhi use kar sakte hain:
 # calendar = clean_currency(calendar, ["price"])
+
+# weekly and monthly price 
+listings = clean_currency(listings,["weekly_price"])
+listings = clean_currency(listings,["monthly_price"])
 
 # 4. Profile check
 profile = pd.DataFrame({
