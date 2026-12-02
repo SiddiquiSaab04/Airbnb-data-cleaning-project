@@ -1,7 +1,7 @@
 import pandas as pd
 import numpy as np
 
-# # Display settings (script ke shuru mein rakhna best hota hai)
+# Display settings
 pd.set_option("display.max_rows", None)
 pd.set_option("display.max_columns", None)
 pd.set_option("display.width", 1000)
@@ -12,46 +12,37 @@ def extract():
     calendar = pd.read_csv("data/raw/calendar.csv")
     return listings, reviews, calendar
 
+def clean_currency(df, columns, fill_na=None):
+    for col in columns:
+        if col in df.columns:
+            df[col] = (
+                df[col]
+                .astype(str)
+                .str.replace("$", "", regex=False)
+                .str.replace(",", "", regex=False)
+            )
+            df[col] = pd.to_numeric(df[col], errors="coerce")
+            if fill_na is not None:
+                df[col] = df[col].fillna(fill_na)
+    return df
+
+# 1. Extract
 listings, reviews, calendar = extract()
 
-# profile = pd.DataFrame({
-#     "dtype": listings.dtypes,
-#     "missing_%": (listings.isnull().mean() * 100).round(1),
-#     "unique": listings.nunique(),
-#     "example": listings.iloc[0],
-# })
+# 2. Drop useless columns (ek hi line mein)
+listings = listings.drop(columns=["license", "square_feet"], errors="ignore")
 
-# print("--- LISTINGS SAMPLE ---")
-# print(listings.head(3))  # Poora dataset print karne ke bajaye sirf 3 rows
+# 3. Clean currency columns
+# Jin columns mein missing ka matlab 0 hai (jaise deposit, cleaning_fee)
+listings = clean_currency(listings, ["security_deposit"], fill_na=0)
 
-# print("\n--- COLUMN PROFILE ---")
-# print(profile)
+# Jin columns mein missing ko NaN hi rehne dena hai (jaise price)
+listings = clean_currency(listings, ["price"])
 
-# remive the license column bcz it has no data in it
+# Aap isi function ko calendar par bhi use kar sakte hain:
+# calendar = clean_currency(calendar, ["price"])
 
-listings = listings.drop(columns=["license"])
-
-# check square_feet
-
-# print(listings.loc[listings["square_feet"].notna(),"square_feet"])
-
-# as we see we only have 2.5% of data and this 5 dont usaually identify a pattern so drop the square feet as well
-
-listings = listings.drop(columns=["square_feet"])
-
-# check for secure deposit
-# print(listings["security_deposit"].isna().sum())
-
-#remove $ and comma
-listings["security_deposit"] = listings["security_deposit"].astype(str).str.replace('$','',regex=False).str.replace(',','',regex=False)
-# convert into number
-listings["security_deposit"] = pd.to_numeric(listings["security_deposit"],errors="coerce")
-# fill to 0
-listings["security_deposit"] = listings["security_deposit"].fillna(0)
-# check the data of column after security deposit
-print(listings["security_deposit"].isna().sum())
-print(listings["security_deposit"].value_counts())
-
+# 4. Profile check
 profile = pd.DataFrame({
     "dtype": listings.dtypes,
     "missing_%": (listings.isnull().mean() * 100).round(1),
