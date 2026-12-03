@@ -52,7 +52,8 @@ listings = clean_currency(listings,["monthly_price"])
 # notes
 # print(listings["notes"].isna().sum())
 
-listings["notes"] = listings["notes"].fillna("Not Added")
+listings["notes"] = listings["notes"].fillna("Not Provided")
+listings["space"]=listings["space"].fillna("Not Provided")
 
 # 4. Profile check
 profile = pd.DataFrame({
