@@ -56,6 +56,8 @@ listings["notes"] = listings["notes"].fillna("Not Provided")
 listings["space"]=listings["space"].fillna("Not Provided")
 listings["neighborhood_overview"]=listings["neighborhood_overview"].fillna("Not Provided")
 listings["summary"]=listings["summary"].fillna("Not Provided")
+listings["transit"]=listings["transit"].fillna("Not Provided")
+listings["host_about"]=listings["host_about"].fillna("Not Provided")
 
 # 4. Profile check
 profile = pd.DataFrame({
