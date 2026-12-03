@@ -28,6 +28,7 @@ def clean_currency(df, columns, fill_na=None,errors="coerce"):
                 df[col] = df[col].fillna(fill_na)
     return df
 
+
 # 1. Extract
 listings, reviews, calendar = extract()
 
@@ -47,6 +48,11 @@ listings = clean_currency(listings, ["price"],errors="coerce")
 # weekly and monthly price 
 listings = clean_currency(listings,["weekly_price"])
 listings = clean_currency(listings,["monthly_price"])
+
+# notes
+# print(listings["notes"].isna().sum())
+
+listings["notes"] = listings["notes"].fillna("Not Added")
 
 # 4. Profile check
 profile = pd.DataFrame({
