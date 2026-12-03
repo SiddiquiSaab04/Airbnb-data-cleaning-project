@@ -54,6 +54,8 @@ listings = clean_currency(listings,["monthly_price"])
 
 listings["notes"] = listings["notes"].fillna("Not Provided")
 listings["space"]=listings["space"].fillna("Not Provided")
+listings["neighborhood_overview"]=listings["neighborhood_overview"].fillna("Not Provided")
+listings["summary"]=listings["summary"].fillna("Not Provided")
 
 # 4. Profile check
 profile = pd.DataFrame({
